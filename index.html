@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanda Terima Raport • SMP Dhammasoka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #fbfaf7;
+        }
+
+        .font-serif-dharma {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        /* Aksen tipis 5 Warna Bendera Buddhis */
+        .buddhist-flag-bar {
+            background: linear-gradient(
+                to right,
+                #1d4ed8 0%, #1d4ed8 20%,
+                #eab308 20%, #eab308 40%,
+                #dc2626 40%, #dc2626 60%,
+                #f8fafc 60%, #f8fafc 80%,
+                #ea580c 80%, #ea580c 100%
+            );
+        }
+
+        /* Mencegah scroll halaman saat orang tua menggambar tanda tangan di tablet/HP */
+        #signatureCanvas {
+            touch-action: none;
+            cursor: crosshair;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Animasi halus untuk indikator Live */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .live-dot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: currentColor;
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Pengaturan khusus saat mencetak (Cetak / Simpan PDF) */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 10.5pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-table-wrapper {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                overflow: visible !important;
+                border-radius: 0 !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                border: 1px solid #334155 !important;
+                padding: 6px 8px !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            tr {
+                page-break-inside: avoid;
+            }
+            .sig-img-print {
+                max-height: 46px !important;
+                max-width: 130px !important;
+                margin: 0 auto;
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="text-stone-800 min-h-screen flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- KOP SURAT KHUSUS CETAK / PDF (Hanya tampil saat diprint)  -->
+    <!-- ========================================================= -->
+    <div class="print-only hidden mb-5 border-b-4 border-double border-stone-900 pb-3 text-center">
+        <div class="flex items-center justify-center gap-3 mb-1">
+            <!-- Lambang Roda Dharma untuk Cetak -->
+            <svg class="w-10 h-10 text-stone-900" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="32" cy="32" r="22" />
+                <circle cx="32" cy="32" r="6" />
+                <line x1="32" y1="4" x2="32" y2="60" />
+                <line x1="4" y1="32" x2="60" y2="32" />
+                <line x1="12.2" y1="12.2" x2="51.8" y2="51.8" />
+                <line x1="51.8" y1="12.2" x2="12.2" y2="51.8" />
+            </svg>
+            <div>
+                <p class="text-[10px] font-semibold tracking-[0.2em] uppercase">Yayasan Pendidikan Buddhis • Namo Buddhaya</p>
+                <h1 class="font-serif-dharma text-xl font-extrabold tracking-wide uppercase">SMP DHAMMASOKA</h1>
+            </div>
+        </div>
+        <h2 class="text-sm font-bold uppercase mt-1" id="printHeaderTitle">DAFTAR TANDA PENERIMAAN PEMBAGIAN HASIL ATS/AAS &amp; RAPORT</h2>
+        <p class="text-xs mt-0.5" id="printHeaderSub">Semester Ganjil • Tahun Ajaran 2026/2027</p>
+        <p class="text-xs text-stone-700 mt-1" id="printFilterInfo"></p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HEADER SEDERHANA & BERSIH                                 -->
+    <!-- ========================================================= -->
+    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+        <!-- Garis tipis 5 Warna Bendera Buddhis -->
+        <div class="buddhist-flag-bar h-1 w-full"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Identitas Sekolah -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-[#7a1f28] flex items-center justify-center text-amber-200 shrink-0">
+                        <!-- Ikon Roda Dharma Minimalis -->
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                            <circle cx="32" cy="32" r="20" />
+                            <circle cx="32" cy="32" r="5" fill="currentColor" />
+                            <line x1="32" y1="6" x2="32" y2="58" />
+                            <line x1="6" y1="32" x2="58" y2="32" />
+                            <line x1="13.6" y1="13.6" x2="50.4" y2="50.4" />
+                            <line x1="50.4" y1="13.6" x2="13.6" y2="50.4" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-serif-dharma text-lg font-bold text-[#5c161d] truncate">SMP Dhammasoka</h1>
+                            <!-- Indikator Koneksi Google Apps Script (GAS) -->
+                            <button id="syncBadge" type="button" title="Klik untuk mengatur koneksi Google Apps Script" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer">
+                                <span id="syncDot" class="relative w-2 h-2 rounded-full bg-amber-500 live-dot"></span>
+                                <span id="syncText">Menyiapkan...</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-stone-500 truncate" id="headerSubtitle">Tanda Penerimaan Hasil ATS/AAS &amp; Raport • TA 2026/2027</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Ringkas -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnSyncGas" type="button" title="Muat ulang data dari Google Sheets" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                        <svg id="syncIconSpin" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Sync</span>
+                    </button>
+                    <button id="btnOpenDataModal" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-[#5c161d] bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">
+                        Setup GAS
+                    </button>
+                    <button id="btnOpenSettings" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-stone-600 bg-white hover:bg-stone-100 border border-stone-200 transition">
+                        Periode
+                    </button>
+                    <button id="btnExportCSV" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-stone-600 bg-white hover:bg-stone-100 border border-stone-200 transition">
+                        CSV
+                    </button>
+                    <button id="btnPrint" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+                        Cetak / PDF
+                    </button>
+                    <button id="btnAddStudent" type="button" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] active:scale-[0.98] transition">
+                        <span>+ Tambah Siswa</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- KONTEN UTAMA                                              -->
+    <!-- ========================================================= -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+        <!-- Ringkasan Progres Pengambilan Raport -->
+        <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+                <p class="text-xs font-medium text-stone-500">Total Siswa</p>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="statTotal" class="text-2xl font-bold text-stone-900">0</span>
+                    <span id="statFilterNote" class="text-[11px] text-stone-400">Semua kelas</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+                <p class="text-xs font-medium text-emerald-700">Sudah Diambil</p>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="statSigned" class="text-2xl font-bold text-emerald-700">0</span>
+                    <span class="text-[11px] text-emerald-600 font-medium">Bertanda tangan</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+                <p class="text-xs font-medium text-amber-700">Belum Diambil</p>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="statUnsigned" class="text-2xl font-bold text-amber-700">0</span>
+                    <span class="text-[11px] text-amber-600 font-medium">Menunggu ortu</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-medium text-stone-500">Progres</p>
+                    <span id="statPercent" class="text-sm font-bold text-[#7a1f28]">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mt-2">
+                    <div id="statProgressBar" class="h-full bg-[#7a1f28] rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pencarian & Filter -->
+        <section class="no-print bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-6 relative">
+                    <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Cari nama siswa, orang tua, atau kelas..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:border-[#7a1f28] focus:ring-2 focus:ring-amber-100 outline-none text-sm transition">
+                </div>
+                <div class="sm:col-span-3">
+                    <select id="filterClass" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:border-[#7a1f28] outline-none text-sm font-medium text-stone-700">
+                        <option value="ALL">Semua Kelas</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-3">
+                    <select id="filterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:border-[#7a1f28] outline-none text-sm font-medium text-stone-700">
+                        <option value="ALL">Semua Status</option>
+                        <option value="UNSIGNED">Belum Diambil</option>
+                        <option value="SIGNED">Sudah Ditandatangani</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- State Memuat -->
+        <section id="loadingState" class="no-print bg-white rounded-2xl p-10 border border-stone-200 text-center">
+            <div class="w-8 h-8 border-4 border-amber-200 border-t-[#7a1f28] rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm font-medium text-stone-600">Memuat daftar siswa SMP Dhammasoka...</p>
+        </section>
+
+        <!-- State Kosong -->
+        <section id="emptyState" class="no-print hidden bg-white rounded-3xl p-8 sm:p-12 border border-stone-200 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 text-[#7a1f28] flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <h2 id="emptyTitle" class="font-serif-dharma text-lg font-bold text-stone-900">Belum Ada Data Siswa</h2>
+            <p id="emptyDesc" class="text-sm text-stone-500 max-w-md mx-auto mt-1">Tambahkan daftar siswa secara satuan atau massal, atau muat data contoh SMP Dhammasoka untuk langsung mencoba tanda tangan digital.</p>
+            <div id="emptyActions" class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+                <button id="btnAddStudentEmpty" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] transition">
+                    + Tambah Daftar Siswa
+                </button>
+                <button id="btnSeedDemo" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#5c161d] bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">
+                    Muat Data Contoh
+                </button>
+            </div>
+        </section>
+
+        <!-- Tabel Utama (Tablet / Desktop + Tampilan Cetak) -->
+        <section id="tableWrapper" class="print-table-wrapper hidden md:block bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 text-xs uppercase tracking-wider">
+                            <th class="py-3.5 px-3 text-center w-12">No</th>
+                            <th class="py-3.5 px-4 w-52">Hari / Tanggal Pengambilan</th>
+                            <th class="py-3.5 px-4">Nama Siswa</th>
+                            <th class="py-3.5 px-3 text-center w-24">Kelas</th>
+                            <th class="py-3.5 px-4">Nama Orang Tua / Wali</th>
+                            <th class="py-3.5 px-4 text-center w-44">Tanda Tangan</th>
+                            <th class="no-print py-3.5 px-3 text-center w-20">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-stone-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Daftar Kartu (Khusus HP Portrait) -->
+        <section id="mobileCardList" class="no-print md:hidden space-y-3"></section>
+
+        <!-- Footer Pengesahan Khusus Cetak / PDF -->
+        <section class="print-only hidden mt-10">
+            <div class="flex justify-end">
+                <div class="text-center w-64">
+                    <p id="printSignDate" class="text-xs">Banjarmasin, ...</p>
+                    <p class="text-xs font-semibold mt-0.5">Wali Kelas / Panitia Pembagian Raport</p>
+                    <div class="h-16"></div>
+                    <p class="text-xs font-bold border-t border-stone-800 pt-1">( .............................................. )</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: KANVAS TANDA TANGAN DIGITAL (TABLET & HP)        -->
+    <!-- ========================================================= -->
+    <div id="signatureModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/70 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#fffdf9] rounded-3xl w-full max-w-xl shadow-2xl border border-amber-200 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between">
+                <div>
+                    <span id="sigModalStudentClass" class="inline-block px-2 py-0.5 rounded-md bg-[#7a1f28] text-amber-50 text-[11px] font-semibold">Kelas</span>
+                    <h2 id="sigModalStudentName" class="font-serif-dharma text-lg font-bold text-stone-900 mt-0.5">Nama Siswa</h2>
+                </div>
+                <button id="btnCancelSig" type="button" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-amber-100/70 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="sigParentName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Orang Tua / Wali <span class="text-rose-600">*</span></label>
+                        <input type="text" id="sigParentName" placeholder="Contoh: Bpk. Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] focus:ring-2 focus:ring-amber-100 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label for="sigDateInput" class="block text-xs font-semibold text-stone-700 mb-1">Hari / Tanggal Pengambilan</label>
+                        <input type="text" id="sigDateInput" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:border-[#7a1f28] outline-none text-sm text-stone-700">
+                    </div>
+                </div>
+
+                <!-- Area Kanvas Tanda Tangan -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-stone-700">Bubuhkan Tanda Tangan di Sini <span class="text-rose-600">*</span></label>
+                        <button id="btnClearCanvas" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition">
+                            Ulangi / Hapus
+                        </button>
+                    </div>
+                    <div id="canvasContainer" class="relative w-full h-52 sm:h-56 bg-white rounded-2xl border-2 border-dashed border-stone-300 overflow-hidden shadow-inner">
+                        <div id="canvasPlaceholder" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-stone-300 select-none">
+                            <svg class="w-8 h-8 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+                            </svg>
+                            <span class="text-xs font-medium">Goreskan jari atau stylus pada area ini</span>
+                        </div>
+                        <canvas id="signatureCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <p id="sigErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+
+                <div class="flex items-center justify-end gap-2.5 pt-1">
+                    <button id="btnSaveSig" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] active:scale-[0.98] transition shadow-sm">
+                        Simpan Tanda Terima
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: PRATINJAU TANDA TANGAN                           -->
+    <!-- ========================================================= -->
+    <div id="previewModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <div>
+                    <h3 id="previewStudentName" class="font-serif-dharma text-base font-bold text-stone-900">Nama Siswa</h3>
+                    <p id="previewMeta" class="text-xs text-stone-500">Kelas • Tanggal</p>
+                </div>
+                <button id="btnClosePreview" type="button" class="p-1.5 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 flex items-center justify-center min-h-[150px]">
+                    <img id="previewSigImage" src="" alt="Tanda Tangan Orang Tua" class="max-h-36 object-contain">
+                </div>
+                <div class="text-center">
+                    <p class="text-xs text-stone-400">Diterima oleh Orang Tua / Wali:</p>
+                    <p id="previewParentName" class="text-sm font-bold text-stone-900 mt-0.5">-</p>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button id="btnResetSigFromPreview" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition">
+                        Hapus TTD
+                    </button>
+                    <button id="btnResignFromPreview" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] transition">
+                        Tanda Tangani Ulang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: TAMBAH / EDIT SISWA (SATUAN & MASSAL)            -->
+    <!-- ========================================================= -->
+    <div id="studentModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#fffdf9] rounded-3xl w-full max-w-md shadow-2xl border border-amber-200 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between">
+                <h2 id="studentModalTitle" class="font-serif-dharma text-base sm:text-lg font-bold text-[#5c161d]">Tambah Siswa</h2>
+                <button id="btnCloseStudentModal" type="button" class="p-1.5 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-amber-100/70 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Tab Satuan vs Massal -->
+            <div id="studentModalTabs" class="px-5 pt-4 flex gap-2">
+                <button type="button" id="tabSingle" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#7a1f28] text-amber-50 transition">Tambah Satuan</button>
+                <button type="button" id="tabBulk" class="flex-1 py-2 rounded-xl text-xs font-bold bg-amber-50 text-stone-600 hover:bg-amber-100 transition">Tambah Massal (1 Kelas)</button>
+            </div>
+
+            <!-- Form Satuan / Edit -->
+            <form id="singleStudentForm" class="p-5 space-y-3.5">
+                <input type="hidden" id="editStudentId">
+                <div>
+                    <label for="inputStudentName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Lengkap Siswa <span class="text-rose-600">*</span></label>
+                    <input type="text" id="inputStudentName" required placeholder="Contoh: Aditya Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm">
+                </div>
+                <div>
+                    <label for="inputStudentClass" class="block text-xs font-semibold text-stone-700 mb-1">Kelas <span class="text-rose-600">*</span></label>
+                    <input type="text" id="inputStudentClass" required placeholder="Contoh: VII A" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm uppercase">
+                </div>
+                <div>
+                    <label for="inputParentName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Orang Tua / Wali <span class="text-stone-400 font-normal">(Opsional)</span></label>
+                    <input type="text" id="inputParentName" placeholder="Bisa diisi nanti saat tanda tangan" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="btnCancelSingle" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">Batal</button>
+                    <button id="btnSubmitSingle" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] transition">Simpan</button>
+                </div>
+            </form>
+
+            <!-- Form Massal -->
+            <form id="bulkStudentForm" class="hidden p-5 space-y-3.5">
+                <div>
+                    <label for="inputBulkClass" class="block text-xs font-semibold text-stone-700 mb-1">Kelas <span class="text-rose-600">*</span></label>
+                    <input type="text" id="inputBulkClass" required placeholder="Contoh: VIII B" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm uppercase">
+                </div>
+                <div>
+                    <label for="inputBulkNames" class="block text-xs font-semibold text-stone-700 mb-1">Daftar Nama Siswa (1 baris = 1 siswa) <span class="text-rose-600">*</span></label>
+                    <textarea id="inputBulkNames" rows="6" required placeholder="Tempel daftar nama siswa dari Excel/Word di sini, satu nama per baris..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="btnCancelBulk" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">Batal</button>
+                    <button id="btnSubmitBulk" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] transition">Simpan Semua</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 4: PENGATURAN PERIODE ATS / AAS / RAPORT            -->
+    <!-- ========================================================= -->
+    <div id="settingsModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+        <div class="bg-[#fffdf9] rounded-3xl w-full max-w-md shadow-2xl border border-amber-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between">
+                <h2 class="font-serif-dharma text-base sm:text-lg font-bold text-[#5c161d]">Pengaturan Periode Pembagian</h2>
+                <button id="btnCloseSettings" type="button" class="p-1.5 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-amber-100/70 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="settingsForm" class="p-5 space-y-3.5">
+                <div>
+                    <label for="settingTitle" class="block text-xs font-semibold text-stone-700 mb-1">Jenis Pembagian</label>
+                    <select id="settingTitle" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm">
+                        <option value="Pembagian Hasil ATS/AAS & Raport">Pembagian Hasil ATS/AAS &amp; Raport</option>
+                        <option value="Pembagian Hasil ATS (Asesmen Tengah Semester)">Pembagian Hasil ATS (Asesmen Tengah Semester)</option>
+                        <option value="Pembagian Hasil AAS & Raport Semester">Pembagian Hasil AAS &amp; Raport Semester</option>
+                        <option value="Pembagian Raport Kenaikan Kelas">Pembagian Raport Kenaikan Kelas</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="settingSemester" class="block text-xs font-semibold text-stone-700 mb-1">Semester</label>
+                    <select id="settingSemester" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm">
+                        <option value="Semester Ganjil">Semester Ganjil</option>
+                        <option value="Semester Genap">Semester Genap</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="settingYear" class="block text-xs font-semibold text-stone-700 mb-1">Tahun Ajaran</label>
+                    <input type="text" id="settingYear" placeholder="2026/2027" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-[#7a1f28] outline-none text-sm">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="btnCancelSettings" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] transition">Simpan Periode</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 5: INTEGRASI GOOGLE APPS SCRIPT (GAS) & BACKUP      -->
+    <!-- ========================================================= -->
+    <div id="dataCloudModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#fffdf9] rounded-3xl w-full max-w-2xl shadow-2xl border border-amber-200 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between">
+                <div>
+                    <h2 class="font-serif-dharma text-base sm:text-lg font-bold text-[#5c161d]">Integrasi Google Apps Script (GAS) &amp; Backup</h2>
+                    <p class="text-xs text-stone-500">Simpan otomatis seluruh tanda terima &amp; tanda tangan ke Google Sheets</p>
+                </div>
+                <button id="btnCloseDataModal" type="button" class="p-1.5 rounded-xl text-stone-400 hover:text-stone-600 hover:bg-amber-100/70 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Tab Pilihan -->
+            <div class="px-5 pt-4 flex gap-2">
+                <button type="button" id="tabDataGas" class="flex-1 py-2 rounded-xl text-xs font-bold bg-[#7a1f28] text-amber-50 transition">Hubungkan GAS (Google Sheets)</button>
+                <button type="button" id="tabDataBackup" class="flex-1 py-2 rounded-xl text-xs font-bold bg-amber-50 text-stone-600 hover:bg-amber-100 transition">Backup &amp; Muat (.json)</button>
+            </div>
+
+            <!-- Panel 1: Koneksi Google Apps Script (GAS) -->
+            <div id="panelDataGas" class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- Form URL Web App GAS -->
+                <form id="gasConfigForm" class="space-y-3 bg-white p-4 rounded-2xl border border-amber-200/80">
+                    <div>
+                        <label for="gasUrlInput" class="block text-xs font-semibold text-stone-700 mb-1">URL Web App Google Apps Script</label>
+                        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-xs sm:text-sm font-mono">
+                        <p class="text-[11px] text-stone-500 mt-1">URL tersimpan otomatis di perangkat ini. Anda juga bisa menempelkannya pada variabel <code class="bg-stone-100 px-1 rounded">DEFAULT_GAS_URL</code> di kode HTML agar semua tablet langsung terhubung.</p>
+                    </div>
+                    <p id="gasErrorMsg" class="hidden text-xs font-medium text-rose-600"></p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <button type="button" id="btnDisconnectGas" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition">Putuskan GAS</button>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button type="button" id="btnPushLocalToGas" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 transition">Kirim Data Lokal ke Sheets</button>
+                            <button type="submit" id="btnConnectGas" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] transition">Simpan &amp; Hubungkan</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Panduan Singkat Setup GAS -->
+                <div class="rounded-2xl bg-amber-50/60 border border-amber-200/70 p-4 text-xs text-stone-700 space-y-2">
+                    <p class="font-bold text-[#5c161d]">Langkah Cepat Menyiapkan Google Sheets (Cukup 1x):</p>
+                    <ol class="list-decimal list-inside space-y-1 text-stone-600">
+                        <li>Buka <strong>Google Sheets</strong> baru, lalu klik menu <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+                        <li>Hapus kode bawaan, lalu klik tombol <strong>Salin Kode Code.gs</strong> di bawah dan tempelkan ke editor Apps Script, kemudian simpan (Ctrl+S).</li>
+                        <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru</strong>, pilih jenis <strong>Aplikasi web (Web app)</strong>.</li>
+                        <li>Atur <em>Jalankan sebagai</em>: <strong>Saya</strong>, dan <em>Yang memiliki akses</em>: <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong> dan izinkan akses.</li>
+                        <li>Salin <strong>URL Aplikasi Web</strong> (berakhiran <code class="bg-white px-1 rounded">/exec</code>), tempel di kotak atas, lalu klik <strong>Simpan &amp; Hubungkan</strong>.</li>
+                    </ol>
+                </div>
+
+                <!-- Kode Code.gs Siap Salin -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-stone-700">Kode Backend <code class="bg-stone-100 px-1.5 py-0.5 rounded text-[#7a1f28]">Code.gs</code></span>
+                        <button type="button" id="btnCopyGasCode" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>Salin Kode Code.gs</span>
+                        </button>
+                    </div>
+                    <textarea id="gasCodePreview" readonly rows="8" class="w-full p-3 rounded-xl border border-stone-300 bg-stone-900 text-emerald-200 text-[11px] font-mono leading-relaxed focus:outline-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Panel 2: Backup & Muat File JSON -->
+            <div id="panelDataBackup" class="hidden p-5 space-y-4">
+                <div class="rounded-2xl bg-amber-50/60 border border-amber-200/70 p-3.5 text-xs text-stone-600 leading-relaxed">
+                    <strong class="text-[#5c161d]">Cadangan Offline (.json):</strong> Anda tetap dapat mengunduh cadangan lengkap (daftar siswa beserta gambar tanda tangan) atau memulihkannya kapan saja, baik saat menggunakan mode lokal maupun saat terhubung ke Google Apps Script.
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btnExportJSON" type="button" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border border-stone-200 bg-white hover:border-amber-400 hover:bg-amber-50/40 transition text-center">
+                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-[#7a1f28] flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        </span>
+                        <span class="text-sm font-bold text-stone-800">Unduh Backup (.json)</span>
+                        <span class="text-[11px] text-stone-500">Simpan siswa + tanda tangan</span>
+                    </button>
+
+                    <label for="inputImportJSON" class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border border-stone-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition text-center">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        </span>
+                        <span class="text-sm font-bold text-stone-800">Muat Backup (.json)</span>
+                        <span class="text-[11px] text-stone-500">Pulihkan ke halaman ini</span>
+                        <input type="file" id="inputImportJSON" accept=".json,application/json" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI KUSTOM (PENGGANTI confirm()) -->
+    <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl border border-slate-200 p-6 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900" id="confirmTitle">Konfirmasi</h3>
+            <p class="text-sm text-slate-500 mt-1" id="confirmMessage">Apakah Anda yakin ingin melanjutkan?</p>
+            <div class="flex items-center justify-center gap-2.5 mt-5">
+                <button id="btnConfirmCancel" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="btnConfirmOk" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA APLIKASI & INTEGRASI GOOGLE APPS SCRIPT (GAS)      -->
+    <!-- ========================================================= -->
+    <script>
+        // ============================================================
+        // 1. KONFIGURASI GOOGLE APPS SCRIPT (GAS) & STATE GLOBAL
+        // ============================================================
+
+        // ************************************************************
+        // >>> TEMPEL URL WEB APP GAS SEKOLAH DI BAWAH INI <<<
+        // Contoh pengisian:
+        // const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxxxx/exec';
+        // ************************************************************
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyvl6qIA3ppQy7X9Mu_91MChPtJ_zd2vLF94aLJMNh3jAlNoiNuK2EntHgzLDOPJRQv/exec'; // <--- SISIPKAN URL GAS DI ANTARA TANDA PETIK INI
+        // ************************************************************
+
+        const STORAGE_KEY_GAS_URL = 'smp_dhammasoka_gas_url';
+        const STORAGE_KEY_STUDENTS = 'smp_dhammasoka_students_v1';
+        const STORAGE_KEY_SETTINGS = 'smp_dhammasoka_settings_v1';
+
+        let gasWebAppUrl = DEFAULT_GAS_URL || localStorage.getItem(STORAGE_KEY_GAS_URL) || '';
+        let isGasConnected = false;
+        let isSyncing = false;
+        let autoSyncTimer = null;
+
+        let students = [];
+        let appSettings = {
+            title: 'Pembagian Hasil ATS/AAS & Raport',
+            semester: 'Semester Ganjil',
+            year: '2026/2027'
+        };
+
+        let activeSigStudentId = null;
+        let activePreviewStudentId = null;
+        let confirmCallback = null;
+
+        // Kode Backend Google Apps Script (Code.gs) siap salin untuk ditempel di Google Sheets
+        const GAS_BACKEND_CODE = `// =========================================================================
+// BACKEND GOOGLE APPS SCRIPT (Code.gs)
+// Aplikasi Tanda Terima Raport & Hasil ATS/AAS - SMP Dhammasoka
+// =========================================================================
+
+const SHEET_DATA = 'Tanda_Terima_Raport';
+const SHEET_SETTINGS = 'Pengaturan';
+
+function getOrCreateDataSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_DATA);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_DATA);
+    const headers = [
+      'No',
+      'Hari / Tanggal Pengambilan',
+      'Nama Siswa',
+      'Kelas',
+      'Nama Orang Tua / Wali',
+      'Status Tanda Tangan',
+      'ID Sistem',
+      'Data Tanda Tangan (Base64)'
+    ];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setBackground('#7a1f28')
+      .setFontColor('#ffffff')
+      .setFontWeight('bold')
+      .setHorizontalAlignment('center');
+    sheet.setFrozenRows(1);
+    sheet.setColumnWidth(1, 45);
+    sheet.setColumnWidth(2, 210);
+    sheet.setColumnWidth(3, 210);
+    sheet.setColumnWidth(4, 85);
+    sheet.setColumnWidth(5, 200);
+    sheet.setColumnWidth(6, 150);
+    sheet.hideColumns(7, 2); // Sembunyikan kolom ID & Base64 agar tabel tetap rapi
+  }
+  return sheet;
+}
+
+function getOrCreateSettingsSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_SETTINGS);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_SETTINGS);
+    sheet.getRange(1, 1, 4, 2).setValues([
+      ['Kunci', 'Nilai'],
+      ['title', 'Pembagian Hasil ATS/AAS & Raport'],
+      ['semester', 'Semester Ganjil'],
+      ['year', '2026/2027']
+    ]);
+    sheet.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#f3f4f6');
+  }
+  return sheet;
+}
+
+function readAllData() {
+  const sheet = getOrCreateDataSheet();
+  const lastRow = sheet.getLastRow();
+  const students = [];
+  if (lastRow > 1) {
+    const rows = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+    rows.forEach(function(r) {
+      if (!r[2] && !r[6]) return;
+      const sig = String(r[7] || '');
+      students.push({
+        pickupDate: String(r[1] || ''),
+        studentName: String(r[2] || ''),
+        className: String(r[3] || ''),
+        parentName: String(r[4] || ''),
+        isSigned: Boolean(sig) || String(r[5] || '').indexOf('Sudah') !== -1,
+        id: String(r[6] || ('row-' + Utilities.getUuid())),
+        signatureData: sig
+      });
+    });
+  }
+
+  const sSheet = getOrCreateSettingsSheet();
+  const sLast = sSheet.getLastRow();
+  const settings = {
+    title: 'Pembagian Hasil ATS/AAS & Raport',
+    semester: 'Semester Ganjil',
+    year: '2026/2027'
+  };
+  if (sLast > 1) {
+    const sRows = sSheet.getRange(2, 1, sLast - 1, 2).getValues();
+    sRows.forEach(function(r) {
+      if (r[0]) settings[String(r[0])] = String(r[1] || '');
+    });
+  }
+  return { status: 'ok', students: students, settings: settings };
+}
+
+function renumberRows(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return;
+  const nums = [];
+  for (let i = 1; i < lastRow; i++) nums.push([i]);
+  sheet.getRange(2, 1, lastRow - 1, 1).setValues(nums);
+}
+
+function jsonOutput(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    return jsonOutput(readAllData());
+  } catch (err) {
+    return jsonOutput({ status: 'error', message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    const action = body.action || '';
+    const sheet = getOrCreateDataSheet();
+
+    if (action === 'create') {
+      const d = body.data || {};
+      const nextNo = Math.max(1, sheet.getLastRow());
+      sheet.appendRow([
+        nextNo,
+        d.pickupDate || '',
+        d.studentName || '',
+        d.className || '',
+        d.parentName || '',
+        d.isSigned ? 'Sudah Ditandatangani' : 'Belum Diambil',
+        d.id || Utilities.getUuid(),
+        d.signatureData || ''
+      ]);
+      renumberRows(sheet);
+    } else if (action === 'createBulk') {
+      const items = body.items || [];
+      if (items.length > 0) {
+        const startNo = Math.max(1, sheet.getLastRow());
+        const rows = items.map(function(d, i) {
+          return [
+            startNo + i,
+            d.pickupDate || '',
+            d.studentName || '',
+            d.className || '',
+            d.parentName || '',
+            d.isSigned ? 'Sudah Ditandatangani' : 'Belum Diambil',
+            d.id || Utilities.getUuid(),
+            d.signatureData || ''
+          ];
+        });
+        sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, 8).setValues(rows);
+        renumberRows(sheet);
+      }
+    } else if (action === 'update') {
+      const id = String(body.id || '');
+      const u = body.updates || {};
+      const lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        const ids = sheet.getRange(2, 7, lastRow - 1, 1).getValues();
+        for (let i = 0; i < ids.length; i++) {
+          if (String(ids[i][0]) === id) {
+            const rowNum = i + 2;
+            const cur = sheet.getRange(rowNum, 1, 1, 8).getValues()[0];
+            const pickupDate = u.pickupDate !== undefined ? u.pickupDate : cur[1];
+            const studentName = u.studentName !== undefined ? u.studentName : cur[2];
+            const className = u.className !== undefined ? u.className : cur[3];
+            const parentName = u.parentName !== undefined ? u.parentName : cur[4];
+            const signatureData = u.signatureData !== undefined ? u.signatureData : cur[7];
+            const isSigned = u.isSigned !== undefined ? u.isSigned : Boolean(signatureData);
+            sheet.getRange(rowNum, 2, 1, 7).setValues([[
+              pickupDate,
+              studentName,
+              className,
+              parentName,
+              isSigned ? 'Sudah Ditandatangani' : 'Belum Diambil',
+              id,
+              signatureData
+            ]]);
+            break;
+          }
+        }
+      }
+    } else if (action === 'delete') {
+      const id = String(body.id || '');
+      const lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        const ids = sheet.getRange(2, 7, lastRow - 1, 1).getValues();
+        for (let i = 0; i < ids.length; i++) {
+          if (String(ids[i][0]) === id) {
+            sheet.deleteRow(i + 2);
+            renumberRows(sheet);
+            break;
+          }
+        }
+      }
+    } else if (action === 'saveSettings') {
+      const s = body.settings || {};
+      const sSheet = getOrCreateSettingsSheet();
+      sSheet.clearContents();
+      sSheet.getRange(1, 1, 4, 2).setValues([
+        ['Kunci', 'Nilai'],
+        ['title', s.title || 'Pembagian Hasil ATS/AAS & Raport'],
+        ['semester', s.semester || 'Semester Ganjil'],
+        ['year', s.year || '2026/2027']
+      ]);
+      sSheet.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#f3f4f6');
+    }
+
+    return jsonOutput(readAllData());
+  } catch (err) {
+    return jsonOutput({ status: 'error', message: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+        // ============================================================
+        // 2. UTILITAS TANGGAL INDONESIA, LOCAL CACHE & UI HELPER
+        // ============================================================
+        function generateId() {
+            return 'stu-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        }
+
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(appSettings));
+            } catch (err) {
+                console.warn('Gagal menyimpan cache lokal:', err);
+            }
+        }
+
+        function loadFromLocalCache() {
+            try {
+                const rawStudents = localStorage.getItem(STORAGE_KEY_STUDENTS);
+                const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (rawStudents) {
+                    const parsed = JSON.parse(rawStudents);
+                    if (Array.isArray(parsed)) students = parsed;
+                }
+                if (rawSettings) {
+                    const parsedS = JSON.parse(rawSettings);
+                    if (parsedS && typeof parsedS === 'object') appSettings = { ...appSettings, ...parsedS };
+                }
+            } catch (err) {
+                console.warn('Gagal membaca cache lokal:', err);
+            }
+        }
+
+        function formatIndonesianDateTime(date = new Date()) {
+            const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const d = hari[date.getDay()];
+            const tgl = date.getDate();
+            const bln = bulan[date.getMonth()];
+            const thn = date.getFullYear();
+            const jam = String(date.getHours()).padStart(2, '0');
+            const mnt = String(date.getMinutes()).padStart(2, '0');
+            return `${d}, ${tgl} ${bln} ${thn} (${jam}:${mnt})`;
+        }
+
+        function formatShortIndonesianDate(date = new Date()) {
+            const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            return `${date.getDate()} ${bulan[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function setSyncStatus(status) {
+            const badge = document.getElementById('syncBadge');
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncText');
+            const btnSync = document.getElementById('btnSyncGas');
+            const iconSpin = document.getElementById('syncIconSpin');
+
+            if (status === 'live') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer';
+                dot.className = 'relative w-2 h-2 rounded-full bg-emerald-500 live-dot';
+                text.textContent = 'Google Sheets (GAS)';
+                btnSync.classList.remove('hidden');
+                iconSpin.classList.remove('animate-spin');
+            } else if (status === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition-colors cursor-pointer';
+                dot.className = 'relative w-2 h-2 rounded-full bg-amber-500 live-dot';
+                text.textContent = 'Menyinkronkan GAS...';
+                btnSync.classList.remove('hidden');
+                iconSpin.classList.add('animate-spin');
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer';
+                dot.className = 'relative w-2 h-2 rounded-full bg-amber-500';
+                text.textContent = 'Mode Lokal • Klik Atur GAS';
+                btnSync.classList.add('hidden');
+                iconSpin.classList.remove('animate-spin');
+            }
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        // ============================================================
+        // 3. KONEKSI & KOMUNIKASI GOOGLE APPS SCRIPT (GAS)
+        // ============================================================
+        async function fetchFromGas(silent = false) {
+            if (!gasWebAppUrl) {
+                isGasConnected = false;
+                setSyncStatus('local');
+                document.getElementById('loadingState').classList.add('hidden');
+                renderAll();
+                return false;
+            }
+
+            if (isSyncing) return false;
+            isSyncing = true;
+            if (!silent) setSyncStatus('syncing');
+
+            try {
+                const separator = gasWebAppUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${gasWebAppUrl}${separator}action=getAll&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const json = await res.json();
+                if (json.status !== 'ok') {
+                    throw new Error(json.message || 'Respon GAS tidak valid');
+                }
+
+                students = Array.isArray(json.students) ? json.students : [];
+                if (json.settings && typeof json.settings === 'object') {
+                    appSettings = { ...appSettings, ...json.settings };
+                }
+                isGasConnected = true;
+                saveToLocalCache();
+                setSyncStatus('live');
+                document.getElementById('loadingState').classList.add('hidden');
+                renderAll();
+                startAutoSync();
+                return true;
+            } catch (err) {
+                console.error('Gagal mengambil data dari GAS:', err);
+                isGasConnected = false;
+                setSyncStatus('local');
+                document.getElementById('loadingState').classList.add('hidden');
+                renderAll();
+                if (!silent) {
+                    showToast('Gagal terhubung ke GAS. Periksa URL Web App & izin akses "Siapa saja".', 'error');
+                }
+                return false;
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        async function postToGas(payload) {
+            if (!gasWebAppUrl) return false;
+            setSyncStatus('syncing');
+            try {
+                // Menggunakan text/plain agar bebas masalah CORS preflight pada Google Apps Script
+                const res = await fetch(gasWebAppUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json.status !== 'ok') {
+                    throw new Error(json.message || 'Gagal menyimpan ke GAS');
+                }
+                if (Array.isArray(json.students)) {
+                    students = json.students;
+                }
+                if (json.settings && typeof json.settings === 'object') {
+                    appSettings = { ...appSettings, ...json.settings };
+                }
+                isGasConnected = true;
+                saveToLocalCache();
+                setSyncStatus('live');
+                renderAll();
+                return true;
+            } catch (err) {
+                console.error('Gagal mengirim data ke GAS:', err);
+                setSyncStatus(isGasConnected ? 'live' : 'local');
+                throw err;
+            }
+        }
+
+        function startAutoSync() {
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            // Sinkronisasi ringan setiap 30 detik agar beberapa tablet wali kelas tetap update
+            autoSyncTimer = setInterval(() => {
+                const isSigningOpen = !document.getElementById('signatureModal').classList.contains('hidden');
+                if (gasWebAppUrl && !isSigningOpen && !document.hidden) {
+                    fetchFromGas(true);
+                }
+            }, 30000);
+        }
+
+        async function initAppStorage() {
+            loadFromLocalCache();
+            if (gasWebAppUrl) {
+                await fetchFromGas(false);
+            } else {
+                setSyncStatus('local');
+                document.getElementById('loadingState').classList.add('hidden');
+                renderAll();
+            }
+        }
+
+        // ============================================================
+        // 4. OPERASI CRUD (GOOGLE APPS SCRIPT + CACHE LOKAL)
+        // ============================================================
+        async function createStudentRecord(data) {
+            const record = {
+                id: data.id || generateId(),
+                studentName: data.studentName.trim(),
+                className: data.className.trim().toUpperCase(),
+                parentName: (data.parentName || '').trim(),
+                pickupDate: data.pickupDate || '',
+                signatureData: data.signatureData || '',
+                isSigned: Boolean(data.signatureData)
+            };
+
+            if (gasWebAppUrl) {
+                await postToGas({ action: 'create', data: record });
+            } else {
+                students.push(record);
+                saveToLocalCache();
+                renderAll();
+            }
+        }
+
+        async function createBulkStudentRecords(items) {
+            const prepared = items.map(data => ({
+                id: data.id || generateId(),
+                studentName: data.studentName.trim(),
+                className: data.className.trim().toUpperCase(),
+                parentName: (data.parentName || '').trim(),
+                pickupDate: data.pickupDate || '',
+                signatureData: data.signatureData || '',
+                isSigned: Boolean(data.signatureData)
+            }));
+
+            if (gasWebAppUrl) {
+                await postToGas({ action: 'createBulk', items: prepared });
+            } else {
+                students.push(...prepared);
+                saveToLocalCache();
+                renderAll();
+            }
+        }
+
+        async function updateStudentRecord(id, updates) {
+            if (gasWebAppUrl) {
+                await postToGas({ action: 'update', id, updates });
+            } else {
+                const idx = students.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    students[idx] = { ...students[idx], ...updates };
+                    saveToLocalCache();
+                    renderAll();
+                }
+            }
+        }
+
+        async function deleteStudentRecord(id) {
+            if (gasWebAppUrl) {
+                await postToGas({ action: 'delete', id });
+            } else {
+                students = students.filter(s => s.id !== id);
+                saveToLocalCache();
+                renderAll();
+            }
+        }
+
+        async function saveSettingsRecord(newSettings) {
+            appSettings = { ...appSettings, ...newSettings };
+            updateHeaderAndPrintMeta();
+            saveToLocalCache();
+            if (gasWebAppUrl) {
+                await postToGas({ action: 'saveSettings', settings: appSettings });
+            }
+        }
+
+        // ============================================================
+        // 5. FILTER, SORTING, DAN RENDER UI
+        // ============================================================
+        function getFilteredAndSortedStudents() {
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            const cls = document.getElementById('filterClass').value;
+            const status = document.getElementById('filterStatus').value;
+
+            return students
+                .filter((item) => {
+                    if (cls !== 'ALL' && item.className !== cls) return false;
+                    if (status === 'SIGNED' && !item.isSigned) return false;
+                    if (status === 'UNSIGNED' && item.isSigned) return false;
+                    if (search) {
+                        const matchStudent = (item.studentName || '').toLowerCase().includes(search);
+                        const matchParent = (item.parentName || '').toLowerCase().includes(search);
+                        const matchClass = (item.className || '').toLowerCase().includes(search);
+                        if (!matchStudent && !matchParent && !matchClass) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => {
+                    // Urutkan berdasarkan Kelas lalu abjad Nama Siswa
+                    const clsCmp = (a.className || '').localeCompare(b.className || '', 'id');
+                    if (clsCmp !== 0) return clsCmp;
+                    return (a.studentName || '').localeCompare(b.studentName || '', 'id');
+                });
+        }
+
+        function updateClassFilterOptions() {
+            const select = document.getElementById('filterClass');
+            const currentVal = select.value;
+            const classes = [...new Set(students.map(s => s.className).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+
+            select.innerHTML = '<option value="ALL">Semua Kelas</option>';
+            classes.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = `Kelas ${c}`;
+                select.appendChild(opt);
+            });
+
+            if (classes.includes(currentVal)) {
+                select.value = currentVal;
+            } else {
+                select.value = 'ALL';
+            }
+        }
+
+        function updateHeaderAndPrintMeta() {
+            document.getElementById('headerSubtitle').textContent = `${appSettings.title} • ${appSettings.semester} TA ${appSettings.year}`;
+            document.getElementById('printHeaderTitle').textContent = `DAFTAR TANDA PENERIMAAN ${appSettings.title.toUpperCase()}`;
+            document.getElementById('printHeaderSub').textContent = `${appSettings.semester} • Tahun Ajaran ${appSettings.year}`;
+            document.getElementById('printSignDate').textContent = `Banjarmasin, ${formatShortIndonesianDate()}`;
+
+            const cls = document.getElementById('filterClass').value;
+            document.getElementById('printFilterInfo').textContent = cls === 'ALL' ? 'Kelas: Semua Kelas' : `Kelas: ${cls}`;
+        }
+
+        function renderAll() {
+            updateClassFilterOptions();
+            updateHeaderAndPrintMeta();
+
+            const filtered = getFilteredAndSortedStudents();
+            const total = filtered.length;
+            const signed = filtered.filter(s => s.isSigned).length;
+            const unsigned = total - signed;
+            const percent = total > 0 ? Math.round((signed / total) * 100) : 0;
+
+            // Update statistik
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statSigned').textContent = signed;
+            document.getElementById('statUnsigned').textContent = unsigned;
+            document.getElementById('statPercent').textContent = `${percent}%`;
+            document.getElementById('statProgressBar').style.width = `${percent}%`;
+            const selectedCls = document.getElementById('filterClass').value;
+            document.getElementById('statFilterNote').textContent = selectedCls === 'ALL' ? 'Semua kelas' : `Khusus Kelas ${selectedCls}`;
+
+            const emptyState = document.getElementById('emptyState');
+            const tableWrapper = document.getElementById('tableWrapper');
+            const mobileList = document.getElementById('mobileCardList');
+            const tableBody = document.getElementById('tableBody');
+
+            if (students.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('emptyTitle').textContent = 'Belum Ada Data Siswa';
+                document.getElementById('emptyDesc').textContent = 'Tambahkan daftar siswa secara satuan atau massal, atau muat data contoh SMP Dhammasoka untuk langsung mencoba tanda tangan digital.';
+                document.getElementById('emptyActions').classList.remove('hidden');
+                tableWrapper.classList.add('hidden');
+                tableWrapper.classList.remove('md:block');
+                mobileList.innerHTML = '';
+                tableBody.innerHTML = '';
+                return;
+            }
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('emptyTitle').textContent = 'Data Tidak Ditemukan';
+                document.getElementById('emptyDesc').textContent = 'Tidak ada siswa yang sesuai dengan pencarian atau filter yang dipilih.';
+                document.getElementById('emptyActions').classList.add('hidden');
+                tableWrapper.classList.add('hidden');
+                tableWrapper.classList.remove('md:block');
+                mobileList.innerHTML = '';
+                tableBody.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableWrapper.classList.remove('hidden');
+            tableWrapper.classList.add('md:block');
+
+            // Render Tabel (Tablet/Desktop + Print)
+            tableBody.innerHTML = filtered.map((item, index) => {
+                const rowBg = item.isSigned ? 'bg-emerald-50/25 hover:bg-emerald-50/50' : 'hover:bg-stone-50';
+                const dateHtml = item.pickupDate
+                    ? `<span class="text-stone-700 text-xs sm:text-sm">${escapeHtml(item.pickupDate)}</span>`
+                    : `<span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70 no-print">Belum diambil</span><span class="print-only hidden text-stone-400">-</span>`;
+
+                const sigCellHtml = item.isSigned && item.signatureData
+                    ? `<button type="button" data-action="preview" data-id="${item.id}" class="group inline-flex flex-col items-center justify-center p-1 rounded-xl hover:bg-white border border-transparent hover:border-stone-200 transition w-full">
+                            <img src="${item.signatureData}" alt="TTD ${escapeHtml(item.parentName)}" class="h-10 max-w-[130px] object-contain sig-img-print">
+                            <span class="no-print text-[10px] font-medium text-stone-500 opacity-0 group-hover:opacity-100 transition">Lihat / Ubah</span>
+                       </button>`
+                    : `<button type="button" data-action="sign" data-id="${item.id}" class="no-print inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] active:scale-[0.97] transition">
+                            Tanda Tangani
+                       </button><span class="print-only hidden">&nbsp;</span>`;
+
+                return `
+                    <tr class="${rowBg} transition-colors">
+                        <td class="py-3 px-3 text-center text-stone-400 font-medium">${index + 1}</td>
+                        <td class="py-3 px-4">${dateHtml}</td>
+                        <td class="py-3 px-4 font-semibold text-stone-900">${escapeHtml(item.studentName)}</td>
+                        <td class="py-3 px-3 text-center">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 font-semibold text-xs">${escapeHtml(item.className)}</span>
+                        </td>
+                        <td class="py-3 px-4 text-stone-700">${item.parentName ? escapeHtml(item.parentName) : '<span class="text-stone-400 italic text-xs">Belum diisi</span>'}</td>
+                        <td class="py-3 px-4 text-center">${sigCellHtml}</td>
+                        <td class="no-print py-3 px-3 text-center">
+                            <div class="inline-flex items-center gap-0.5">
+                                <button type="button" data-action="edit" data-id="${item.id}" title="Edit Siswa" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button type="button" data-action="delete" data-id="${item.id}" title="Hapus Siswa" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Render Kartu Mobile (HP Portrait)
+            mobileList.innerHTML = filtered.map((item, index) => {
+                const statusBadge = item.isSigned
+                    ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700">✓ Sudah</span>`
+                    : `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-700">Belum</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-stone-200 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-stone-400">#${index + 1}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 font-semibold text-xs">${escapeHtml(item.className)}</span>
+                                    ${statusBadge}
+                                </div>
+                                <h3 class="text-base font-bold text-stone-900 mt-1">${escapeHtml(item.studentName)}</h3>
+                            </div>
+                            <div class="flex items-center gap-0.5">
+                                <button type="button" data-action="edit" data-id="${item.id}" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                </button>
+                                <button type="button" data-action="delete" data-id="${item.id}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs text-stone-600 pt-1 border-t border-stone-100">
+                            <div>
+                                <p class="text-stone-400">Orang Tua / Wali</p>
+                                <p class="font-medium text-stone-800 mt-0.5">${item.parentName ? escapeHtml(item.parentName) : '-'}</p>
+                            </div>
+                            <div>
+                                <p class="text-stone-400">Hari / Tanggal</p>
+                                <p class="font-medium text-stone-800 mt-0.5">${item.pickupDate ? escapeHtml(item.pickupDate) : '-'}</p>
+                            </div>
+                        </div>
+
+                        ${item.isSigned && item.signatureData ? `
+                            <div data-action="preview" data-id="${item.id}" class="cursor-pointer border border-stone-200 bg-stone-50 rounded-xl p-2 flex items-center justify-between">
+                                <img src="${item.signatureData}" alt="TTD" class="h-11 object-contain">
+                                <span class="text-xs font-medium text-stone-600 pr-2">Lihat &rarr;</span>
+                            </div>
+                        ` : `
+                            <button type="button" data-action="sign" data-id="${item.id}" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-[#7a1f28] hover:bg-[#5c161d] active:scale-[0.98] transition">
+                                Tanda Tangani
+                            </button>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 6. KANVAS TANDA TANGAN DIGITAL (RESPONSIF & HIGH-DPI)
+        // ============================================================
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let hasDrawnStroke = false;
+        let lastPoint = { x: 0, y: 0 };
+
+        function resizeSignatureCanvas() {
+            const container = document.getElementById('canvasContainer');
+            const rect = container.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            const ratio = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(rect.width * ratio);
+            canvas.height = Math.floor(rect.height * ratio);
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.6;
+        }
+
+        function clearSignatureCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasDrawnStroke = false;
+            document.getElementById('canvasPlaceholder').classList.remove('hidden');
+            document.getElementById('sigErrorMsg').classList.add('hidden');
+        }
+
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            isDrawing = true;
+            hasDrawnStroke = true;
+            document.getElementById('canvasPlaceholder').classList.add('hidden');
+            document.getElementById('sigErrorMsg').classList.add('hidden');
+
+            lastPoint = getCanvasPoint(e);
+            ctx.beginPath();
+            ctx.arc(lastPoint.x, lastPoint.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const currentPoint = getCanvasPoint(e);
+            ctx.beginPath();
+            ctx.moveTo(lastPoint.x, lastPoint.y);
+            ctx.lineTo(currentPoint.x, currentPoint.y);
+            ctx.stroke();
+            lastPoint = currentPoint;
+        });
+
+        function stopDrawing(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+            try {
+                if (e.pointerId !== undefined) canvas.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+        }
+
+        canvas.addEventListener('pointerup', stopDrawing);
+        canvas.addEventListener('pointercancel', stopDrawing);
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('signatureModal').classList.contains('hidden')) {
+                // Simpan gambar sementara sebelum resize agar tidak hilang saat rotasi tablet
+                const tempImg = hasDrawnStroke ? canvas.toDataURL('image/png') : null;
+                resizeSignatureCanvas();
+                if (tempImg) {
+                    const img = new Image();
+                    img.onload = () => {
+                        const rect = document.getElementById('canvasContainer').getBoundingClientRect();
+                        ctx.drawImage(img, 0, 0, rect.width, rect.height);
+                    };
+                    img.src = tempImg;
+                }
+            }
+        });
+
+        function openSignatureModal(studentId) {
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            activeSigStudentId = studentId;
+            document.getElementById('sigModalStudentName').textContent = student.studentName;
+            document.getElementById('sigModalStudentClass').textContent = `Kelas ${student.className}`;
+            document.getElementById('sigParentName').value = student.parentName || '';
+            document.getElementById('sigDateInput').value = formatIndonesianDateTime();
+            document.getElementById('sigErrorMsg').classList.add('hidden');
+
+            const modal = document.getElementById('signatureModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            requestAnimationFrame(() => {
+                resizeSignatureCanvas();
+                clearSignatureCanvas();
+            });
+        }
+
+        function closeSignatureModal() {
+            const modal = document.getElementById('signatureModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeSigStudentId = null;
+        }
+
+        // ============================================================
+        // 7. EVENT LISTENERS & INTERAKSI PENGGUNA
+        // ============================================================
+        // Delegasi klik pada Tabel & Kartu Mobile
+        function handleItemActionClick(e) {
+            const target = e.target.closest('[data-action]');
+            if (!target) return;
+
+            const action = target.dataset.action;
+            const id = target.dataset.id;
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            if (action === 'sign') {
+                openSignatureModal(id);
+            } else if (action === 'preview') {
+                activePreviewStudentId = id;
+                document.getElementById('previewStudentName').textContent = student.studentName;
+                document.getElementById('previewMeta').textContent = `Kelas ${student.className} • ${student.pickupDate || '-'}`;
+                document.getElementById('previewParentName').textContent = student.parentName || '-';
+                document.getElementById('previewSigImage').src = student.signatureData || '';
+                const modal = document.getElementById('previewModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else if (action === 'edit') {
+                openEditStudentModal(student);
+            } else if (action === 'delete') {
+                openConfirmModal(
+                    'Hapus Data Siswa?',
+                    `Data siswa "${student.studentName}" (${student.className}) beserta tanda tangannya akan dihapus permanen.`,
+                    async () => {
+                        try {
+                            await deleteStudentRecord(id);
+                            showToast(`Data ${student.studentName} berhasil dihapus.`, 'info');
+                        } catch (err) {
+                            console.error(err);
+                            showToast('Gagal menghapus data siswa.', 'error');
+                        }
+                    }
+                );
+            }
+        }
+
+        document.getElementById('tableBody').addEventListener('click', handleItemActionClick);
+        document.getElementById('mobileCardList').addEventListener('click', handleItemActionClick);
+
+        // Modal Tanda Tangan
+        document.getElementById('btnClearCanvas').addEventListener('click', clearSignatureCanvas);
+        document.getElementById('btnCancelSig').addEventListener('click', closeSignatureModal);
+
+        document.getElementById('btnSaveSig').addEventListener('click', async () => {
+            const parentName = document.getElementById('sigParentName').value.trim();
+            const pickupDate = document.getElementById('sigDateInput').value.trim() || formatIndonesianDateTime();
+            const errEl = document.getElementById('sigErrorMsg');
+
+            if (!parentName) {
+                errEl.textContent = 'Mohon isi Nama Orang Tua / Wali terlebih dahulu.';
+                errEl.classList.remove('hidden');
+                document.getElementById('sigParentName').focus();
+                return;
+            }
+            if (!hasDrawnStroke) {
+                errEl.textContent = 'Mohon bubuhkan tanda tangan pada kotak di atas.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveSig');
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+
+            try {
+                // Kompres ke kanvas ukuran standar agar aman di batas 50.000 karakter sel Google Sheets
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = 420;
+                exportCanvas.height = 175;
+                const eCtx = exportCanvas.getContext('2d');
+                eCtx.drawImage(canvas, 0, 0, exportCanvas.width, exportCanvas.height);
+                let signatureData = exportCanvas.toDataURL('image/png');
+
+                // Fallback kompresi JPEG jika tanda tangan sangat tebal (> 42.000 karakter)
+                if (signatureData.length > 42000) {
+                    const jpgCanvas = document.createElement('canvas');
+                    jpgCanvas.width = 420;
+                    jpgCanvas.height = 175;
+                    const jCtx = jpgCanvas.getContext('2d');
+                    jCtx.fillStyle = '#ffffff';
+                    jCtx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
+                    jCtx.drawImage(canvas, 0, 0, jpgCanvas.width, jpgCanvas.height);
+                    signatureData = jpgCanvas.toDataURL('image/jpeg', 0.72);
+                }
+
+                await updateStudentRecord(activeSigStudentId, {
+                    parentName,
+                    pickupDate,
+                    signatureData,
+                    isSigned: true
+                });
+
+                closeSignatureModal();
+                showToast(gasWebAppUrl ? 'Tanda tangan tersimpan ke Google Sheets!' : 'Tanda tangan berhasil disimpan!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan tanda tangan. Periksa koneksi lalu coba lagi.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+            }
+        });
+
+        // Modal Preview Tanda Tangan
+        function closePreviewModal() {
+            const modal = document.getElementById('previewModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activePreviewStudentId = null;
+        }
+        document.getElementById('btnClosePreview').addEventListener('click', closePreviewModal);
+        document.getElementById('btnResignFromPreview').addEventListener('click', () => {
+            const id = activePreviewStudentId;
+            closePreviewModal();
+            if (id) openSignatureModal(id);
+        });
+        document.getElementById('btnResetSigFromPreview').addEventListener('click', () => {
+            const id = activePreviewStudentId;
+            const student = students.find(s => s.id === id);
+            closePreviewModal();
+            if (!student) return;
+            openConfirmModal(
+                'Hapus Tanda Tangan?',
+                `Status pengambilan raport "${student.studentName}" akan dikembalikan menjadi Belum Diambil.`,
+                async () => {
+                    try {
+                        await updateStudentRecord(id, {
+                            pickupDate: '',
+                            signatureData: '',
+                            isSigned: false
+                        });
+                        showToast(`Tanda tangan ${student.studentName} telah dihapus.`, 'info');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Gagal menghapus tanda tangan.', 'error');
+                    }
+                }
+            );
+        });
+
+        // Modal Tambah / Edit Siswa (Satuan & Massal)
+        function switchStudentTab(mode) {
+            const tabSingle = document.getElementById('tabSingle');
+            const tabBulk = document.getElementById('tabBulk');
+            const singleForm = document.getElementById('singleStudentForm');
+            const bulkForm = document.getElementById('bulkStudentForm');
+
+            if (mode === 'single') {
+                tabSingle.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#7a1f28] text-amber-50 transition';
+                tabBulk.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-amber-50 text-stone-600 hover:bg-amber-100 transition';
+                singleForm.classList.remove('hidden');
+                bulkForm.classList.add('hidden');
+            } else {
+                tabBulk.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#7a1f28] text-amber-50 transition';
+                tabSingle.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-amber-50 text-stone-600 hover:bg-amber-100 transition';
+                bulkForm.classList.remove('hidden');
+                singleForm.classList.add('hidden');
+            }
+        }
+
+        function openAddStudentModal() {
+            document.getElementById('studentModalTitle').textContent = 'Tambah Siswa';
+            document.getElementById('studentModalTabs').classList.remove('hidden');
+            document.getElementById('editStudentId').value = '';
+            document.getElementById('singleStudentForm').reset();
+            document.getElementById('bulkStudentForm').reset();
+            document.getElementById('btnSubmitSingle').textContent = 'Simpan';
+            switchStudentTab('single');
+            const modal = document.getElementById('studentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditStudentModal(student) {
+            document.getElementById('studentModalTitle').textContent = 'Edit Data Siswa';
+            document.getElementById('studentModalTabs').classList.add('hidden');
+            switchStudentTab('single');
+            document.getElementById('editStudentId').value = student.id;
+            document.getElementById('inputStudentName').value = student.studentName || '';
+            document.getElementById('inputStudentClass').value = student.className || '';
+            document.getElementById('inputParentName').value = student.parentName || '';
+            document.getElementById('btnSubmitSingle').textContent = 'Perbarui';
+            const modal = document.getElementById('studentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStudentModal() {
+            const modal = document.getElementById('studentModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('btnAddStudent').addEventListener('click', openAddStudentModal);
+        document.getElementById('btnAddStudentEmpty').addEventListener('click', openAddStudentModal);
+        document.getElementById('btnCloseStudentModal').addEventListener('click', closeStudentModal);
+        document.getElementById('btnCancelSingle').addEventListener('click', closeStudentModal);
+        document.getElementById('btnCancelBulk').addEventListener('click', closeStudentModal);
+        document.getElementById('tabSingle').addEventListener('click', () => switchStudentTab('single'));
+        document.getElementById('tabBulk').addEventListener('click', () => switchStudentTab('bulk'));
+
+        // Submit Form Satuan / Edit Siswa
+        document.getElementById('singleStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editStudentId').value;
+            const studentName = document.getElementById('inputStudentName').value.trim();
+            const className = document.getElementById('inputStudentClass').value.trim().toUpperCase();
+            const parentName = document.getElementById('inputParentName').value.trim();
+
+            if (!studentName || !className) return;
+
+            const btn = document.getElementById('btnSubmitSingle');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                if (editId) {
+                    await updateStudentRecord(editId, { studentName, className, parentName });
+                    showToast(`Data ${studentName} berhasil diperbarui.`, 'success');
+                } else {
+                    await createStudentRecord({ studentName, className, parentName });
+                    showToast(`Siswa ${studentName} (${className}) berhasil ditambahkan.`, 'success');
+                }
+                closeStudentModal();
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan data siswa.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = editId ? 'Perbarui' : 'Simpan';
+            }
+        });
+
+        // Submit Form Tambah Massal (1 Kelas)
+        document.getElementById('bulkStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const className = document.getElementById('inputBulkClass').value.trim().toUpperCase();
+            const rawNames = document.getElementById('inputBulkNames').value;
+            const names = rawNames
+                .split(/\r?\n/)
+                .map(n => n.trim())
+                .filter(Boolean);
+
+            if (!className || names.length === 0) {
+                showToast('Mohon isi kelas dan minimal satu nama siswa.', 'info');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitBulk');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                const items = names.map(studentName => ({ studentName, className, parentName: '' }));
+                await createBulkStudentRecords(items);
+                closeStudentModal();
+                showToast(`${names.length} siswa kelas ${className} berhasil ditambahkan!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan saat menambah massal.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan Semua';
+            }
+        });
+
+        // Muat Data Contoh SMP Dhammasoka
+        document.getElementById('btnSeedDemo').addEventListener('click', async () => {
+            const btn = document.getElementById('btnSeedDemo');
+            btn.disabled = true;
+            btn.textContent = 'Memuat data...';
+
+            const sampleStudents = [
+                { studentName: 'Aditya Pratama', className: 'VII A', parentName: 'Bpk. Hendra Wijaya' },
+                { studentName: 'Bella Kusuma Dewi', className: 'VII A', parentName: 'Ibu Ratna Sari' },
+                { studentName: 'Candra Gunawan', className: 'VII A', parentName: '' },
+                { studentName: 'Dinda Ayu Lestari', className: 'VIII A', parentName: 'Ibu Sri Wahyuni' },
+                { studentName: 'Evan Sebastian', className: 'VIII A', parentName: '' },
+                { studentName: 'Farah Nabila Putri', className: 'IX A', parentName: 'Bpk. Muhammad Yusuf' }
+            ];
+
+            try {
+                await createBulkStudentRecords(sampleStudents);
+                showToast('6 data contoh siswa SMP Dhammasoka berhasil dimuat!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal memuat data contoh.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Muat Data Contoh';
+            }
+        });
+
+        // Pengaturan Periode
+        function openSettingsModal() {
+            document.getElementById('settingTitle').value = appSettings.title;
+            document.getElementById('settingSemester').value = appSettings.semester;
+            document.getElementById('settingYear').value = appSettings.year;
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+        document.getElementById('btnCancelSettings').addEventListener('click', closeSettingsModal);
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await saveSettingsRecord({
+                    title: document.getElementById('settingTitle').value,
+                    semester: document.getElementById('settingSemester').value,
+                    year: document.getElementById('settingYear').value.trim() || '2026/2027'
+                });
+                closeSettingsModal();
+                showToast('Pengaturan periode berhasil diperbarui.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan pengaturan.', 'error');
+            }
+        });
+
+        // Modal Konfirmasi
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btnConfirmOk').addEventListener('click', async () => {
+            const fn = confirmCallback;
+            closeConfirmModal();
+            if (typeof fn === 'function') await fn();
+        });
+
+        // Pencarian & Filter
+        document.getElementById('searchInput').addEventListener('input', renderAll);
+        document.getElementById('filterClass').addEventListener('change', renderAll);
+        document.getElementById('filterStatus').addEventListener('change', renderAll);
+
+        // Cetak / Simpan PDF
+        document.getElementById('btnPrint').addEventListener('click', () => {
+            updateHeaderAndPrintMeta();
+            window.print();
+        });
+
+        // Ekspor CSV (untuk Excel)
+        document.getElementById('btnExportCSV').addEventListener('click', () => {
+            const rows = getFilteredAndSortedStudents();
+            if (rows.length === 0) {
+                showToast('Tidak ada data untuk diekspor.', 'info');
+                return;
+            }
+            const headers = ['No', 'Hari / Tanggal Pengambilan', 'Nama Siswa', 'Kelas', 'Nama Orang Tua / Wali', 'Status Tanda Tangan'];
+            const csvLines = [headers.join(',')];
+            rows.forEach((item, idx) => {
+                const line = [
+                    idx + 1,
+                    `"${(item.pickupDate || 'Belum diambil').replace(/"/g, '""')}"`,
+                    `"${(item.studentName || '').replace(/"/g, '""')}"`,
+                    `"${(item.className || '').replace(/"/g, '""')}"`,
+                    `"${(item.parentName || '').replace(/"/g, '""')}"`,
+                    `"${item.isSigned ? 'Sudah Ditandatangani' : 'Belum'}"`
+                ];
+                csvLines.push(line.join(','));
+            });
+
+            const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Tanda_Terima_Raport_SMP_Dhammasoka_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh.', 'success');
+        });
+
+        // ============================================================
+        // 8. MODAL BACKUP (.JSON) & KONEKSI CLOUD MULTI-TABLET
+        // ============================================================
+        // 8. MODAL INTEGRASI GOOGLE APPS SCRIPT (GAS) & BACKUP (.JSON)
+        // ============================================================
+        function openDataCloudModal() {
+            switchDataTab('gas');
+            document.getElementById('gasErrorMsg').classList.add('hidden');
+            document.getElementById('gasUrlInput').value = gasWebAppUrl || '';
+            document.getElementById('gasCodePreview').value = GAS_BACKEND_CODE;
+
+            const btnDisconnect = document.getElementById('btnDisconnectGas');
+            const btnPushLocal = document.getElementById('btnPushLocalToGas');
+            if (gasWebAppUrl) {
+                btnDisconnect.classList.remove('hidden');
+            } else {
+                btnDisconnect.classList.add('hidden');
+            }
+            if (gasWebAppUrl && students.length > 0 && !isGasConnected) {
+                btnPushLocal.classList.remove('hidden');
+            } else {
+                btnPushLocal.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('dataCloudModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDataCloudModal() {
+            const modal = document.getElementById('dataCloudModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchDataTab(mode) {
+            const tabGas = document.getElementById('tabDataGas');
+            const tabBackup = document.getElementById('tabDataBackup');
+            const panelGas = document.getElementById('panelDataGas');
+            const panelBackup = document.getElementById('panelDataBackup');
+
+            if (mode === 'gas') {
+                tabGas.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#7a1f28] text-amber-50 transition';
+                tabBackup.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-amber-50 text-stone-600 hover:bg-amber-100 transition';
+                panelGas.classList.remove('hidden');
+                panelBackup.classList.add('hidden');
+            } else {
+                tabBackup.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-[#7a1f28] text-amber-50 transition';
+                tabGas.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-amber-50 text-stone-600 hover:bg-amber-100 transition';
+                panelBackup.classList.remove('hidden');
+                panelGas.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('btnOpenDataModal').addEventListener('click', openDataCloudModal);
+        document.getElementById('syncBadge').addEventListener('click', openDataCloudModal);
+        document.getElementById('btnCloseDataModal').addEventListener('click', closeDataCloudModal);
+        document.getElementById('tabDataGas').addEventListener('click', () => switchDataTab('gas'));
+        document.getElementById('tabDataBackup').addEventListener('click', () => switchDataTab('backup'));
+
+        document.getElementById('btnSyncGas').addEventListener('click', async () => {
+            const ok = await fetchFromGas(false);
+            if (ok) showToast('Data berhasil disinkronkan dari Google Sheets.', 'success');
+        });
+
+        // Salin Kode Code.gs menggunakan execCommand agar kompatibel di iFrame
+        document.getElementById('btnCopyGasCode').addEventListener('click', () => {
+            const textarea = document.getElementById('gasCodePreview');
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kode Code.gs berhasil disalin! Tempelkan di Google Apps Script.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyalin otomatis. Silakan pilih teks dan salin manual (Ctrl+C).', 'info');
+            }
+        });
+
+        // Simpan & Hubungkan URL Web App GAS
+        document.getElementById('gasConfigForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('gasUrlInput').value.trim();
+            const errEl = document.getElementById('gasErrorMsg');
+            errEl.classList.add('hidden');
+
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                errEl.textContent = 'URL harus berupa alamat Web App Google Apps Script (dimulai dengan https://script.google.com/...).';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('btnConnectGas');
+            btn.disabled = true;
+            btn.textContent = 'Menghubungkan...';
+
+            const previousLocalStudents = [...students];
+            gasWebAppUrl = url;
+            localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+
+            const ok = await fetchFromGas(false);
+            btn.disabled = false;
+            btn.textContent = 'Simpan & Hubungkan';
+
+            if (ok) {
+                // Jika Sheets masih kosong tapi sebelumnya ada data lokal, tawarkan/kirim otomatis? Cukup beri info
+                if (students.length === 0 && previousLocalStudents.length > 0) {
+                    try {
+                        await createBulkStudentRecords(previousLocalStudents);
+                        showToast(`Terhubung ke Google Sheets & ${previousLocalStudents.length} data lokal ikut tersimpan!`, 'success');
+                    } catch (_) {
+                        showToast('Terhubung ke Google Sheets!', 'success');
+                    }
+                } else {
+                    showToast('Berhasil terhubung ke Google Sheets (GAS)!', 'success');
+                }
+                closeDataCloudModal();
+            } else {
+                errEl.textContent = 'Gagal terhubung. Pastikan sudah Deploy sebagai Web App dan akses diatur ke "Siapa saja (Anyone)".';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        // Putuskan Koneksi GAS (Kembali ke Mode Lokal)
+        document.getElementById('btnDisconnectGas').addEventListener('click', () => {
+            gasWebAppUrl = '';
+            isGasConnected = false;
+            localStorage.removeItem(STORAGE_KEY_GAS_URL);
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            setSyncStatus('local');
+            closeDataCloudModal();
+            showToast('Koneksi GAS diputus. Aplikasi beralih ke Mode Lokal.', 'info');
+        });
+
+        // Kirim data lokal ke Google Sheets jika diminta manual
+        document.getElementById('btnPushLocalToGas').addEventListener('click', async () => {
+            if (!gasWebAppUrl || students.length === 0) return;
+            const btn = document.getElementById('btnPushLocalToGas');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+            try {
+                await createBulkStudentRecords(students);
+                closeDataCloudModal();
+                showToast('Data lokal berhasil dikirim ke Google Sheets!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mengirim data ke Google Sheets.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Kirim Data Lokal ke Sheets';
+            }
+        });
+
+        // Unduh Backup Lengkap (.json) termasuk gambar tanda tangan
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+            if (students.length === 0) {
+                showToast('Belum ada data siswa untuk dibackup.', 'info');
+                return;
+            }
+            const backupPayload = {
+                app: 'SMP Dhammasoka - Tanda Terima Raport',
+                exportedAt: new Date().toISOString(),
+                settings: appSettings,
+                students: students.map(s => ({
+                    studentName: s.studentName || '',
+                    className: s.className || '',
+                    parentName: s.parentName || '',
+                    pickupDate: s.pickupDate || '',
+                    signatureData: s.signatureData || '',
+                    isSigned: Boolean(s.isSigned)
+                }))
+            };
+
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_Raport_SMP_Dhammasoka_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Backup ${students.length} data siswa berhasil diunduh.`, 'success');
+        });
+
+        // Muat / Impor Backup (.json)
+        document.getElementById('inputImportJSON').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (!parsed || !Array.isArray(parsed.students)) {
+                    showToast('Format file backup tidak valid.', 'error');
+                    return;
+                }
+
+                if (parsed.settings && typeof parsed.settings === 'object') {
+                    await saveSettingsRecord(parsed.settings);
+                }
+
+                const toAdd = [];
+                let updatedCount = 0;
+
+                for (const item of parsed.students) {
+                    if (!item.studentName || !item.className) continue;
+                    const normalizedName = item.studentName.trim().toLowerCase();
+                    const normalizedClass = item.className.trim().toUpperCase();
+
+                    const existing = students.find(
+                        s => (s.studentName || '').trim().toLowerCase() === normalizedName &&
+                             (s.className || '').trim().toUpperCase() === normalizedClass
+                    );
+
+                    if (existing) {
+                        if (item.signatureData && !existing.signatureData) {
+                            await updateStudentRecord(existing.id, {
+                                parentName: item.parentName || existing.parentName || '',
+                                pickupDate: item.pickupDate || existing.pickupDate || '',
+                                signatureData: item.signatureData,
+                                isSigned: true
+                            });
+                            updatedCount++;
+                        }
+                    } else {
+                        toAdd.push({
+                            studentName: item.studentName,
+                            className: item.className,
+                            parentName: item.parentName || '',
+                            pickupDate: item.pickupDate || '',
+                            signatureData: item.signatureData || ''
+                        });
+                    }
+                }
+
+                if (toAdd.length > 0) {
+                    await createBulkStudentRecords(toAdd);
+                }
+
+                closeDataCloudModal();
+                showToast(`Berhasil memuat: ${toAdd.length} siswa baru, ${updatedCount} diperbarui.`, 'success');
+            } catch (err) {
+                console.error('Gagal mengimpor backup:', err);
+                showToast('Gagal membaca file backup JSON.', 'error');
+            }
+        });
+
+        // Mulai aplikasi saat halaman siap
+        window.addEventListener('DOMContentLoaded', () => {
+            initAppStorage();
+        });
+    </script>
+</body>
+</html>
